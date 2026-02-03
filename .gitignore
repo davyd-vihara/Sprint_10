@@ -1,0 +1,111 @@
+# Игнорируем папку .idea (JetBrains IDE: PyCharm, WebStorm, etc.)
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Временные файлы
+*.tmp
+*.temp
+*~
+~*
+
+# Логи
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Файлы окружения
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Файлы зависимостей
+node_modules/
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Бинарные файлы и архивы
+*.exe
+*.dll
+*.so
+*.dylib
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Файлы ОС
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Результаты сборки/дистрибутивы
+dist/
+build/
+out/
+target/
+*.egg-info/
+*.egg
+
+# Тестовые результаты и покрытие
+coverage/
+htmlcov/
+.coverage
+.coverage.*
+.pytest_cache/
+.tox/
+*.cover
+
+# Конфигурации IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Файлы базы данных
+*.db
+*.sqlite
+*.sqlite3
+
+# Файлы специфичные для проекта
+# (раскомментируйте если нужно)
+# config.json
+# secrets.json
+
+# Файлы Jupyter Notebook
+.ipynb_checkpoints/
+
+# Файлы для конкретных языков
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+pycache/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

@@ -29,7 +29,9 @@ class BasePage:
         return self.find_element_with_wait(element).text
 
     def not_find_element_on_page(self, element: tuple):
-        return self.wait.until(expected_conditions.invisibility_of_element(element))
+        return self.wait.until(
+            expected_conditions.invisibility_of_element_located(element)
+        )
 
     def wait_while_disappear_element_on_page(self, element: tuple, timeout: int = 35):
         wait = WebDriverWait(self.driver, timeout)

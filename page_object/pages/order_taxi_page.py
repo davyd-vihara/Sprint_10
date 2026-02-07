@@ -1,8 +1,50 @@
 import allure
+from selenium.webdriver.support import expected_conditions
+from selenium.webdriver.support.wait import WebDriverWait
 
+import data
 import helpers
 from page_object.locators.order_taxi_page_locators import OrderTaxiPageLocators
 from page_object.pages.base_page import BasePage
+
+TARIFF_DESCRIPTIONS = [
+    (
+        OrderTaxiPageLocators.CARD_OF_FARE_WORKER,
+        OrderTaxiPageLocators.SUBTITLE_POP_UP_DESCRIPTION_OF_FARE_WORKER,
+        OrderTaxiPageLocators.POP_UP_DESCRIPTION_OF_FARE_WORKER,
+        data.TARIFF_TAXI_WORKER,
+    ),
+    (
+        OrderTaxiPageLocators.CARD_OF_FARE_SLEEPY,
+        OrderTaxiPageLocators.SUBTITLE_POP_UP_DESCRIPTION_OF_FARE_SLEEPY,
+        OrderTaxiPageLocators.POP_UP_DESCRIPTION_OF_FARE_SLEEPY,
+        data.TARIFF_TAXI_SLEEPY,
+    ),
+    (
+        OrderTaxiPageLocators.CARD_OF_FARE_VACATION,
+        OrderTaxiPageLocators.SUBTITLE_POP_UP_DESCRIPTION_OF_FARE_VACATION,
+        OrderTaxiPageLocators.POP_UP_DESCRIPTION_OF_FARE_VACATION,
+        data.TARIFF_TAXI_VACATION,
+    ),
+    (
+        OrderTaxiPageLocators.CARD_OF_FARE_TALKATIVE,
+        OrderTaxiPageLocators.SUBTITLE_POP_UP_DESCRIPTION_OF_FARE_TALKATIVE,
+        OrderTaxiPageLocators.POP_UP_DESCRIPTION_OF_FARE_TALKATIVE,
+        data.TARIFF_TAXI_TALKATIVE,
+    ),
+    (
+        OrderTaxiPageLocators.CARD_OF_FARE_COMFORT,
+        OrderTaxiPageLocators.SUBTITLE_POP_UP_DESCRIPTION_OF_FARE_COMFORT,
+        OrderTaxiPageLocators.POP_UP_DESCRIPTION_OF_FARE_COMFORT,
+        data.TARIFF_TAXI_COMFORT,
+    ),
+    (
+        OrderTaxiPageLocators.CARD_OF_FARE_GLOSSY,
+        OrderTaxiPageLocators.SUBTITLE_POP_UP_DESCRIPTION_OF_FARE_GLOSSY,
+        OrderTaxiPageLocators.POP_UP_DESCRIPTION_OF_FARE_GLOSSY,
+        data.TARIFF_TAXI_GLOSSY,
+    ),
+]
 
 
 class OrderTaxiPage(BasePage):
@@ -25,8 +67,8 @@ class OrderTaxiPage(BasePage):
 
     @allure.step("Переключение на таб Быстрый")
     def switch_to_tab_fast(self) -> bool:
-        self.find_element_with_wait(OrderTaxiPageLocators.TAB_NO_ACTIVE_FAST)
-        self.click_to_element(OrderTaxiPageLocators.TAB_NO_ACTIVE_FAST)
+        self.find_element_with_wait(OrderTaxiPageLocators.TAB_FAST)
+        self.click_to_element(OrderTaxiPageLocators.TAB_FAST)
         if self.get_text_to_element(OrderTaxiPageLocators.TAB_ACTIVE) == "Быстрый":
             return True
         return False
@@ -66,19 +108,24 @@ class OrderTaxiPage(BasePage):
             return True
         return False
 
-    @allure.step("Открыть описание тарифа")
+    @allure.step("Открыть описание тарифа (наведение на иконку i)")
     def open_description_of_rate(
         self, card: tuple, subtitle_card: tuple, pop_up_card: tuple, expect_subtitle: str
     ) -> bool:
         self.open_order_taxi_form()
         self.click_to_element(card)
         self.find_element_with_wait(OrderTaxiPageLocators.ICON_INFO_ACTIVE_TARIFF)
-        self.click_to_element(OrderTaxiPageLocators.ICON_INFO_ACTIVE_TARIFF)
+        self.hover_element(OrderTaxiPageLocators.ICON_INFO_ACTIVE_TARIFF)
         if self.find_element_with_wait(pop_up_card) and self.get_text_to_element(
             subtitle_card
         ) == expect_subtitle:
             return True
         return False
+
+    @allure.step("Открыть описание тарифа по индексу (наведение на иконку i)")
+    def open_description_of_rate_for_tariff(self, tariff_index: int) -> bool:
+        card, subtitle, pop_up, expected_text = TARIFF_DESCRIPTIONS[tariff_index]
+        return self.open_description_of_rate(card, subtitle, pop_up, expected_text)
 
     @allure.step("Отображение полей для заказа Такси")
     def visible_block_with_fields(self) -> bool:
@@ -112,7 +159,12 @@ class OrderTaxiPage(BasePage):
     @allure.step("Создание заказа Такси")
     def create_order_taxi(self) -> bool:
         self.switch_to_car_search()
-        self.wait_while_disappear_element_on_page(OrderTaxiPageLocators.COUNTDOWN_TIMER)
+        wait_order = WebDriverWait(self.driver, 60)
+        wait_order.until(
+            expected_conditions.visibility_of_element_located(
+                OrderTaxiPageLocators.NUMBER_CAR
+            )
+        )
         if (
             self.find_element_with_wait(OrderTaxiPageLocators.TITLE_CAR_SEARCH)
             and self.find_element_with_wait(OrderTaxiPageLocators.NUMBER_CAR)
@@ -149,3 +201,63 @@ class OrderTaxiPage(BasePage):
         if numeric_cost_in_details == numeric_initial_cost:
             return True
         return False
+
+    @allure.step("Выбрать тариф Рабочий")
+    def select_tariff_worker(self) -> None:
+        self.find_element_with_wait(OrderTaxiPageLocators.CARD_OF_FARE_WORKER)
+        self.click_to_element(OrderTaxiPageLocators.CARD_OF_FARE_WORKER)
+
+    @allure.step("Включить чекбокс Столик для ноутбука")
+    def set_laptop_table_checkbox(self) -> None:
+        self.find_element_with_wait(OrderTaxiPageLocators.CHECKBOX_LAPTOP_TABLE)
+        self.click_to_element(OrderTaxiPageLocators.CHECKBOX_LAPTOP_TABLE)
+
+    @allure.step("Полный флоу: Рабочий, столик, заказ, ожидание машины, детали, отмена")
+    def full_flow_worker_with_laptop(self) -> bool:
+        self.open_order_taxi_form()
+        self.select_tariff_worker()
+        self.cost_of_order = self.get_text_to_element(
+            OrderTaxiPageLocators.COST_OF_ORDER_IN_TARIFF
+        )
+        self.set_laptop_table_checkbox()
+        self.find_element_with_wait(OrderTaxiPageLocators.BUTTON_CREATE_ORDER)
+        self.click_to_element(OrderTaxiPageLocators.BUTTON_CREATE_ORDER)
+        if self.get_text_to_element(
+            OrderTaxiPageLocators.TITLE_CAR_SEARCH
+        ) != "Поиск машины" or not self.find_element_with_wait(
+            OrderTaxiPageLocators.COUNTDOWN_TIMER
+        ):
+            return False
+        wait_order = WebDriverWait(self.driver, 60)
+        wait_order.until(
+            expected_conditions.visibility_of_element_located(
+                OrderTaxiPageLocators.NUMBER_CAR
+            )
+        )
+        if not self.find_element_with_wait(
+            OrderTaxiPageLocators.NUMBER_CAR
+        ) or not self.find_element_with_wait(OrderTaxiPageLocators.NAME_DRIVER):
+            return False
+        self.find_element_with_wait(OrderTaxiPageLocators.BUTTON_DETAILS_ORDER)
+        self.click_to_element(OrderTaxiPageLocators.BUTTON_DETAILS_ORDER)
+        self.find_element_with_wait(
+            OrderTaxiPageLocators.COST_OF_ORDER_IN_DETAILS_CREATED_ORDER
+        )
+        cost_in_details = self.get_text_to_element(
+            OrderTaxiPageLocators.COST_OF_ORDER_IN_DETAILS_CREATED_ORDER
+        )
+        if helpers.extract_price(cost_in_details) != helpers.extract_price(
+            self.cost_of_order
+        ):
+            return False
+        self.find_element_with_wait(OrderTaxiPageLocators.BUTTON_CLOSE_ORDER)
+        self.click_to_element(OrderTaxiPageLocators.BUTTON_CLOSE_ORDER)
+        self.find_element_with_wait(OrderTaxiPageLocators.BUTTON_CLOSE_ORDER)
+        self.click_to_element(OrderTaxiPageLocators.BUTTON_CLOSE_ORDER)
+        wait_close = WebDriverWait(self.driver, 15)
+        wait_close.until(
+            expected_conditions.visibility_of_element_located(
+                OrderTaxiPageLocators.BUTTON_CALL_TAXI
+            )
+        )
+        return True

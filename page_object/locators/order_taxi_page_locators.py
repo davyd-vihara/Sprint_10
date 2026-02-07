@@ -4,6 +4,7 @@ from selenium.webdriver.common.by import By
 class OrderTaxiPageLocators:
     TAB_ACTIVE = (By.XPATH, ".//*[@class='mode active']")
     TAB_NO_ACTIVE_FAST = (By.XPATH, ".//*[@class='mode'][text()='Быстрый']")
+    TAB_FAST = (By.XPATH, ".//*[contains(@class,'mode')][text()='Быстрый']")
     TAB_NO_ACTIVE_OPTIMAL = (By.XPATH, ".//*[@class='mode'][text()='Оптимальный']")
     TAB_NO_ACTIVE_MINE = (By.XPATH, ".//*[@class='mode'][text()='Свой']")
     BUTTON_CALL_TAXI = (By.XPATH, ".//*[text()='Вызвать такси']")
@@ -60,6 +61,10 @@ class OrderTaxiPageLocators:
     FIELD_COMMENT = (By.XPATH, ".//*[@name='comment']")
     FIELD_PAYMENT_METHOD = (By.XPATH, ".//*[@class='pp-text']")
     FIELD_REQUIREMENTS_FOR_ORDER = (By.XPATH, ".//*[@class='reqs-head']")
+    CHECKBOX_LAPTOP_TABLE = (
+        By.XPATH,
+        ".//*[contains(.,'Столик для ноутбука')]",
+    )
     BUTTON_CREATE_ORDER = (By.XPATH, ".//*[@class='smart-button-main']")
     TITLE_CAR_SEARCH = (By.XPATH, ".//*[@class='order-header-title']")
     COUNTDOWN_TIMER = (By.XPATH, ".//*[@class='order-header-time']")

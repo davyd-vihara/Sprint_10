@@ -15,5 +15,5 @@ class DrawingRoutePageLocators:
     ROUTE_SELECTION_BLOCK = (By.XPATH, ".//*[@class='type-picker shown']")
     TEXT_RESULT_ROUTE_SELECTION_BLOCK = (
         By.XPATH,
-        ".//*[contains(@class,'results') and contains(.,'В пути 0 мин')]",
+        ".//*[@class='type-picker shown']//*[contains(.,'В пути 0 мин')]",
     )

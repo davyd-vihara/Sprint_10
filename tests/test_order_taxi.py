@@ -1,8 +1,6 @@
 import allure
 import pytest
 
-import data
-from page_object.locators.order_taxi_page_locators import OrderTaxiPageLocators
 from page_object.pages.order_taxi_page import OrderTaxiPage
 
 
@@ -18,57 +16,21 @@ class TestOrderTaxi:
     @allure.title("При наведении на иконку i отображается описание тарифа по ТЗ")
     @pytest.mark.xfail(reason="Баг: описание тарифа или всплывающее окно")
     @pytest.mark.parametrize(
-        "card, subtitle_card, pop_up_card, expect_subtitle",
-        (
-            (
-                OrderTaxiPageLocators.CARD_OF_FARE_WORKER,
-                OrderTaxiPageLocators.SUBTITLE_POP_UP_DESCRIPTION_OF_FARE_WORKER,
-                OrderTaxiPageLocators.POP_UP_DESCRIPTION_OF_FARE_WORKER,
-                data.TARIFF_TAXI_WORKER,
-            ),
-            (
-                OrderTaxiPageLocators.CARD_OF_FARE_SLEEPY,
-                OrderTaxiPageLocators.SUBTITLE_POP_UP_DESCRIPTION_OF_FARE_SLEEPY,
-                OrderTaxiPageLocators.POP_UP_DESCRIPTION_OF_FARE_SLEEPY,
-                data.TARIFF_TAXI_SLEEPY,
-            ),
-            (
-                OrderTaxiPageLocators.CARD_OF_FARE_VACATION,
-                OrderTaxiPageLocators.SUBTITLE_POP_UP_DESCRIPTION_OF_FARE_VACATION,
-                OrderTaxiPageLocators.POP_UP_DESCRIPTION_OF_FARE_VACATION,
-                data.TARIFF_TAXI_VACATION,
-            ),
-            (
-                OrderTaxiPageLocators.CARD_OF_FARE_TALKATIVE,
-                OrderTaxiPageLocators.SUBTITLE_POP_UP_DESCRIPTION_OF_FARE_TALKATIVE,
-                OrderTaxiPageLocators.POP_UP_DESCRIPTION_OF_FARE_TALKATIVE,
-                data.TARIFF_TAXI_TALKATIVE,
-            ),
-            (
-                OrderTaxiPageLocators.CARD_OF_FARE_COMFORT,
-                OrderTaxiPageLocators.SUBTITLE_POP_UP_DESCRIPTION_OF_FARE_COMFORT,
-                OrderTaxiPageLocators.POP_UP_DESCRIPTION_OF_FARE_COMFORT,
-                data.TARIFF_TAXI_COMFORT,
-            ),
-            (
-                OrderTaxiPageLocators.CARD_OF_FARE_GLOSSY,
-                OrderTaxiPageLocators.SUBTITLE_POP_UP_DESCRIPTION_OF_FARE_GLOSSY,
-                OrderTaxiPageLocators.POP_UP_DESCRIPTION_OF_FARE_GLOSSY,
-                data.TARIFF_TAXI_GLOSSY,
-            ),
-        ),
+        "tariff_index",
+        [0, 1, 2, 3, 4, 5],
+        ids=[
+            "Рабочий",
+            "Сонный",
+            "Отпускной",
+            "Разговорчивый",
+            "Утешительный",
+            "Глянцевый",
+        ],
     )
-    def test_open_description_of_rate(
-        self, driver, build_route, card, subtitle_card, pop_up_card, expect_subtitle
-    ):
+    def test_open_description_of_rate(self, driver, build_route, tariff_index):
         with allure.step("Проверить отображение описания тарифа"):
             order_taxi = OrderTaxiPage(driver)
-            assert (
-                order_taxi.open_description_of_rate(
-                    card, subtitle_card, pop_up_card, expect_subtitle
-                )
-                is True
-            )
+            assert order_taxi.open_description_of_rate_for_tariff(tariff_index) is True
 
     @allure.title("Под тарифами отображаются поля: Телефон, Способ оплаты, Комментарий, Требования")
     def test_visible_block_with_fields(self, driver, build_route):
@@ -100,3 +62,14 @@ class TestOrderTaxi:
         with allure.step("Проверить закрытие заказа Такси"):
             order_taxi = OrderTaxiPage(driver)
             assert order_taxi.close_order_taxi_page() is True
+
+    @allure.title(
+        "Полный флоу: Рабочий, столик для ноутбука, заказ, ожидание, детали, отмена"
+    )
+    @pytest.mark.xfail(reason="Баг: окно заказа не закрывается по кнопке Отмена")
+    def test_full_flow_taxi_order(self, driver, build_route):
+        with allure.step(
+            "Рабочий → Столик для ноутбука → Ввести номер и заказать → окно ожидания → окно заказа → Детали (стоимость) → Отмена"
+        ):
+            order_taxi = OrderTaxiPage(driver)
+            assert order_taxi.full_flow_worker_with_laptop() is True

@@ -2,7 +2,6 @@ import allure
 import pytest
 
 import data
-from page_object.locators.drawing_route_page_locators import DrawingRoutePageLocators
 from page_object.pages.drawing_route_page import DrawingRoutePage
 
 
@@ -25,10 +24,8 @@ class TestRouteSelectionBlock:
         with allure.step("Проверить отображение блока выбора маршрута"):
             drawing_route = DrawingRoutePage(driver)
             assert (
-                drawing_route.building_route(
-                    address_from,
-                    address_where,
-                    DrawingRoutePageLocators.ROUTE_SELECTION_BLOCK,
+                drawing_route.building_route_shows_selection_block(
+                    address_from, address_where
                 )
                 is True
             )
@@ -51,10 +48,8 @@ class TestRouteSelectionBlock:
         ):
             drawing_route = DrawingRoutePage(driver)
             assert (
-                drawing_route.building_route(
-                    address_from,
-                    address_where,
-                    DrawingRoutePageLocators.TEXT_RESULT_ROUTE_SELECTION_BLOCK,
+                drawing_route.building_route_same_address_shows_block(
+                    address_from, address_where
                 )
                 is True
             )
